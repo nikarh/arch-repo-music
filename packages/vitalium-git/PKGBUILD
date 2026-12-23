@@ -1,6 +1,6 @@
 # Maintainer: Nikolay Arhipov <n at arhipov dot net>
 pkgname=vitalium-git
-pkgver=1.0.6.r20250914.gd3b62da
+pkgver=1.0.6.r20250915.gd3b62da
 pkgrel=1
 pkgdesc="Spectral warping wavetable synthesizer: Vital's open source, without accounts and branding"
 arch=('x86_64')
@@ -19,7 +19,7 @@ sha256sums=('SKIP')
 pkgver() {
 	cd distrho-ports
 	printf '%s.r%s.g%s' \
-		"$(sed -n 's/^#define JucePlugin_VersionString *"\(.*\)"/\1/p' ports-juce6.0/vitalium/JucePluginCharacteristics.h)" \
+		"$(sed -n 's/^#define JucePlugin_VersionString *"\([0-9.]*\)".*/\1/p' ports-juce6.0/vitalium/JucePluginCharacteristics.h)" \
 		"$(git log -1 --format=%cd --date=format:%Y%m%d)" "$(git rev-parse --short=7 HEAD)"
 }
 

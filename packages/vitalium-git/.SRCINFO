@@ -1,6 +1,6 @@
 pkgbase = vitalium-git
 	pkgdesc = Spectral warping wavetable synthesizer: Vital's open source, without accounts and branding
-	pkgver = 1.0.6.r20250914.gd3b62da
+	pkgver = 1.0.6.r20250915.gd3b62da
 	pkgrel = 1
 	url = https://github.com/DISTRHO/DISTRHO-Ports
 	arch = x86_64
