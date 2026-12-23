@@ -24,6 +24,8 @@ pkgver() {
 }
 
 prepare() {
+	# Only the JUCE that Vitalium uses, of the four; the commit is the one the sources name
+	git -C distrho-ports submodule update --init --depth 1 libs/juce6.0/source
 	# FreeType 2.13.3 made the outline's arrays unsigned, older JUCE names their type (as extra's distrho-ports does)
 	find distrho-ports/libs/juce6.0 -name 'juce_freetype_Fonts.cpp' -exec sed -i \
 		-e 's/const short\* const contours/const auto* const contours/' \
