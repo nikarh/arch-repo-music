@@ -8,7 +8,7 @@ url="https://github.com/DISTRHO/DISTRHO-Ports"
 license=('GPL-3.0-or-later')
 groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
 depends=('alsa-lib' 'freetype2' 'glibc' 'libgcc' 'libglvnd' 'libstdc++' 'libx11' 'libxext')
-makedepends=('git' 'libxcursor' 'lv2' 'meson')
+makedepends=('fftw' 'git' 'libxcursor' 'lv2' 'meson')
 provides=('vitalium')
 # extra's have the Vitalium of 2021 in them, at the same paths
 conflicts=('vitalium' 'distrho-ports-lv2' 'distrho-ports-vst3')

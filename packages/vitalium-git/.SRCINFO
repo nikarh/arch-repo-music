@@ -8,6 +8,7 @@ pkgbase = vitalium-git
 	groups = vst3-plugins
 	groups = lv2-plugins
 	license = GPL-3.0-or-later
+	makedepends = fftw
 	makedepends = git
 	makedepends = libxcursor
 	makedepends = lv2
