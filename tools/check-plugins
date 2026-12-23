@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 # Loads every plugin of the installed packages in a validator: pluginval for VST3, clap-validator for CLAP.
 #   tools/check-plugins <directory for logs and screenshots> <package...>
-# Needs pluginval and clap-validator in PATH, and an X display. For CI: the plugins are other people's binaries.
+# Fails when pluginval does, or a CLAP crashes; the tests of clap-validator that fail are only counted, few plugins pass
+# all it has on saved states.
+# Needs pluginval and clap-validator in PATH, a C compiler, and an X display with software OpenGL. For CI and
+# containers: the plugins are other people's binaries.
 set -uo pipefail
+
+# WebKit's sandbox doesn't start inside a container, and a plugin with a web view (crushclone) then hangs
+export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
 
 out=$1
 shift
 mkdir -p "$out"
+
+shim=$(mktemp -d)
+trap 'rm -rf "$shim"' EXIT
+cc -shared -fPIC -o "$shim/gl-no-srgb.so" "$(dirname "$0")/gl-no-srgb.c" -ldl || exit 2
 
 failed=()
 result() { # name, status
@@ -18,23 +28,29 @@ for pkg; do
 		name=$(basename "$file")
 		case "$file" in
 			*.vst3/)
-				timeout 240 pluginval --strictness-level 5 --timeout-ms 60000 --validate "${file%/}" > "$out/$name.log" 2>&1 &
+				LD_PRELOAD="$shim/gl-no-srgb.so" timeout 240 pluginval --strictness-level 5 --timeout-ms 60000 --validate "${file%/}" > "$out/$name.log" 2>&1 &
 				pid=$!
-				# The screen every second, the one with the most in it is kept: the plugin's window
+				# The screen, again and again; the one with the most in it is kept: the plugin's window
 				best=0
 				while kill -0 $pid 2>/dev/null; do
 					if import -window root "$out/.shot.png" 2>/dev/null; then
 						size=$(stat -c %s "$out/.shot.png")
 						if (( size > best )); then best=$size; mv "$out/.shot.png" "$out/$name.png"; fi
 					fi
-					sleep 1
+					sleep 0.1
 				done
 				wait $pid
 				result "$name" $?
 				;;
 			*.clap)
 				timeout 240 clap-validator validate --only-failed "$file" > "$out/$name.log" 2>&1
-				result "$name" $?
+				status=$?
+				summary=$(sed 's/\x1b\[[0-9;]*m//g' "$out/$name.log" | grep -E '^[0-9]+ tests? run')
+				if (( status == 1 )) && [[ -n $summary ]] && ! grep -q CRASHED "$out/$name.log"; then
+					echo "ok      $name, but $summary"
+				else
+					result "$name" $status
+				fi
 				;;
 		esac
 	done < <(pacman -Qlq "$pkg" | grep -E '/(vst3/[^/]+\.vst3/|clap/[^/]+\.clap)$')
