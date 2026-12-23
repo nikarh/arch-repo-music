@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Loads every plugin of the installed packages in a validator: pluginval for VST3, clap-validator for CLAP.
 #   tools/check-plugins <directory for logs and screenshots> <package...>
-# Fails when pluginval does, or a CLAP crashes; the tests of clap-validator that fail are only counted, few plugins pass
+# Fails when pluginval does, or a CLAP crashes on anything but a corrupt saved state; the tests of clap-validator that fail are only counted, few plugins pass
 # all it has on saved states.
 # Needs pluginval and clap-validator in PATH, a C compiler, and an X display with software OpenGL. For CI and
 # containers: the plugins are other people's binaries.
@@ -45,8 +45,12 @@ for pkg; do
 			*.clap)
 				timeout 240 clap-validator validate --only-failed "$file" > "$out/$name.log" 2>&1
 				status=$?
-				summary=$(sed 's/\x1b\[[0-9;]*m//g' "$out/$name.log" | grep -E '^[0-9]+ tests? run')
-				if (( status == 1 )) && [[ -n $summary ]] && ! grep -q CRASHED "$out/$name.log"; then
+				# Its verdicts without colors, and the tests that crashed: "state-invalid-random" feeds it noise
+				text=$(sed 's/\x1b\[[0-9;]*m//g' "$out/$name.log")
+				summary=$(grep -E '^[0-9]+ tests? run' <<< "$text")
+				crashed=$(awk '/┌─ [a-z]/ { test = $NF } /CRASHED/ { print test }' <<< "$text" | sort -u)
+				[[ -z $crashed ]] || summary+="; crashed in $(paste -sd ' ' <<< "$crashed")"
+				if (( status == 1 )) && [[ -n $summary && ${crashed:-state-invalid-random} == state-invalid-random ]]; then
 					echo "ok      $name, but $summary"
 				else
 					result "$name" $status
