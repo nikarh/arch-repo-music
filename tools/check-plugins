@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Loads every plugin of the installed packages in a validator: pluginval for VST3, clap-validator for CLAP.
 #   tools/check-plugins <directory for logs and screenshots> <package...>
-# Fails when pluginval does, or a CLAP crashes on anything but a corrupt saved state; the tests of clap-validator that fail are only counted, few plugins pass
-# all it has on saved states.
+# Fails when pluginval does, or a CLAP crashes on anything but a corrupt saved state. Other tests of clap-validator
+# that fail are only counted: few plugins pass all it has on saved states.
 # Needs pluginval and clap-validator in PATH, a C compiler, and an X display with software OpenGL. For CI and
 # containers: the plugins are other people's binaries.
 set -uo pipefail
