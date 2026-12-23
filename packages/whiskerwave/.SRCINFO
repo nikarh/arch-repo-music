@@ -1,0 +1,26 @@
+pkgbase = whiskerwave
+	pkgdesc = Wavetable synthesizer with six oscillators, 12 warp modes, a modulation matrix and an effects rack (test build)
+	pkgver = 0.9.2
+	pkgrel = 1
+	url = https://github.com/SpeakingColors/Whiskerwave-vst
+	arch = x86_64
+	groups = pro-audio
+	groups = vst3-plugins
+	license = AGPL-3.0-or-later
+	depends = fontconfig
+	depends = freetype2
+	depends = glibc
+	depends = libgcc
+	depends = libstdc++
+	depends = libx11
+	depends = libxcursor
+	depends = libxext
+	depends = libxinerama
+	depends = libxrandr
+	noextract = WhiskerWave-v0.9.2.zip
+	options = !strip
+	options = !debug
+	source = https://github.com/SpeakingColors/Whiskerwave-vst/releases/download/v0.9.2/WhiskerWave-v0.9.2.zip
+	sha256sums = debca19a4d353638e168142e32911769ecc756c7f2d03013390c9ac4b1731ca9
+
+pkgname = whiskerwave

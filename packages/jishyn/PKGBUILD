@@ -1,0 +1,39 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=jishyn
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="Wavetable and FM synthesizer in Rust, with its suite of effects (j-ott, j-reverb, j-dispersion, ...)"
+arch=('x86_64')
+url="https://github.com/jakehukkanen/JISHYN"
+license=('GPL-3.0-or-later')
+groups=('pro-audio' 'vst3-plugins' 'clap-plugins')
+depends=('glibc' 'libgcc' 'libglvnd' 'libx11' 'libxcb' 'wayland' 'xcb-util-wm')
+options=('!strip' '!debug')
+source=("jishyn-${pkgver}.zip::${url}/releases/download/v${pkgver}/JISHYN-Linux-x64.zip")
+noextract=("jishyn-${pkgver}.zip")
+sha256sums=('aa25bfeb1bb168253af7409fbb87bce752bbe99af906a8410bdeab69e4389191')
+
+prepare() {
+	mkdir -p release
+	bsdtar -xf "jishyn-${pkgver}.zip" -C release
+}
+
+package() {
+	local clap name so
+	install -d "${pkgdir}/usr/lib/"{clap,vst3}
+	cd release
+	for clap in *.clap; do
+		name=${clap%.clap}
+		so="${name}.vst3/Contents/x86_64-linux/${name}.so"
+		install -Dm755 "${so}" "${pkgdir}/usr/lib/vst3/${so}"
+		# Both formats are the same library: one copy on disk while that holds
+		if cmp -s "${clap}" "${so}"; then
+			ln "${pkgdir}/usr/lib/vst3/${so}" "${pkgdir}/usr/lib/clap/${clap}"
+		else
+			install -m755 "${clap}" "${pkgdir}/usr/lib/clap/"
+		fi
+	done
+	install -Dm644 USER_GUIDE.md -t "${pkgdir}/usr/share/doc/${pkgname}/"
+	# The README has the notices of the MIT and BSD code in it
+	install -Dm644 README.md -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

@@ -1,0 +1,27 @@
+pkgbase = vitottx
+	pkgdesc = OTT: the upward and downward multiband compressor of the Vital synthesizer
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/Sakhnovkrg/vitOTTx
+	arch = x86_64
+	groups = pro-audio
+	groups = vst3-plugins
+	groups = lv2-plugins
+	license = GPL-3.0-only
+	depends = fontconfig
+	depends = freetype2
+	depends = glibc
+	depends = libgcc
+	depends = libglvnd
+	depends = libstdc++
+	depends = libx11
+	depends = libxcursor
+	depends = libxext
+	depends = libxinerama
+	depends = libxrandr
+	options = !strip
+	options = !debug
+	source = https://github.com/Sakhnovkrg/vitOTTx/releases/download/v0.1.0/vitOTTx-v0.1.0-linux.zip
+	sha256sums = e6a63bf6b4ff00c51bf3bdaf3682600e7905d6b2fdf5bc6d2fbb6cf0f7cfe98a
+
+pkgname = vitottx

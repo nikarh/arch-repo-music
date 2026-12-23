@@ -1,0 +1,41 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=vitalium-git
+pkgver=1.0.6.r20250914.gd3b62da
+pkgrel=1
+pkgdesc="Spectral warping wavetable synthesizer: Vital's open source, without accounts and branding"
+arch=('x86_64')
+url="https://github.com/DISTRHO/DISTRHO-Ports"
+license=('GPL-3.0-or-later')
+groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
+depends=('alsa-lib' 'freetype2' 'glibc' 'libgcc' 'libglvnd' 'libstdc++' 'libx11' 'libxext')
+makedepends=('git' 'libxcursor' 'lv2' 'meson')
+provides=('vitalium')
+# extra's have the Vitalium of 2021 in them, at the same paths
+conflicts=('vitalium' 'distrho-ports-lv2' 'distrho-ports-vst3')
+options=('!lto' '!debug')
+source=("distrho-ports::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+	cd distrho-ports
+	printf '%s.r%s.g%s' \
+		"$(sed -n 's/^#define JucePlugin_VersionString *"\(.*\)"/\1/p' ports-juce6.0/vitalium/JucePluginCharacteristics.h)" \
+		"$(git log -1 --format=%cd --date=format:%Y%m%d)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+	# FreeType 2.13.3 made the outline's arrays unsigned, older JUCE names their type (as extra's distrho-ports does)
+	find distrho-ports/libs/juce6.0 -name 'juce_freetype_Fonts.cpp' -exec sed -i \
+		-e 's/const short\* const contours/const auto* const contours/' \
+		-e 's/const char\* const tags/const auto* const tags/' {} +
+}
+
+build() {
+	arch-meson distrho-ports build --buildtype release \
+		-D plugins=vitalium -D build-juce60-only=true -D build-vst2=false
+	meson compile -C build
+}
+
+package() {
+	meson install -C build --destdir "${pkgdir}"
+}

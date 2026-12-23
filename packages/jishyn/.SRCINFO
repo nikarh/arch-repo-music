@@ -1,0 +1,24 @@
+pkgbase = jishyn
+	pkgdesc = Wavetable and FM synthesizer in Rust, with its suite of effects (j-ott, j-reverb, j-dispersion, ...)
+	pkgver = 0.6.7
+	pkgrel = 1
+	url = https://github.com/jakehukkanen/JISHYN
+	arch = x86_64
+	groups = pro-audio
+	groups = vst3-plugins
+	groups = clap-plugins
+	license = GPL-3.0-or-later
+	depends = glibc
+	depends = libgcc
+	depends = libglvnd
+	depends = libx11
+	depends = libxcb
+	depends = wayland
+	depends = xcb-util-wm
+	noextract = jishyn-0.6.7.zip
+	options = !strip
+	options = !debug
+	source = jishyn-0.6.7.zip::https://github.com/jakehukkanen/JISHYN/releases/download/v0.6.7/JISHYN-Linux-x64.zip
+	sha256sums = aa25bfeb1bb168253af7409fbb87bce752bbe99af906a8410bdeab69e4389191
+
+pkgname = jishyn

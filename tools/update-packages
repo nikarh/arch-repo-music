@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Moves packages with upstream releases to the newest one: pkgver, checksums and .SRCINFO.
+#   tools/update-packages [--commit] [package...]     all of them by default; --commit makes a commit per package
+# Needs makepkg, updpkgsums and vercmp (pacman, pacman-contrib), curl and jq. It downloads the sources.
+set -euo pipefail
+
+all=(camshaft coolsynth crushclone jishyn vitottx whiskerwave)
+
+cd "$(dirname "$0")/../packages"
+
+fetch() { curl -fsSL --retry 5 --retry-delay 10 "$@"; }
+
+# The release GitHub calls latest, which is never a pre-release
+github() {
+	local url
+	url=$(fetch -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest")
+	echo "${url##*/v}"
+}
+
+latest() {
+	case "$1" in
+		camshaft) github odoare/Camshaft ;;
+		coolsynth) github tomcoolpxl/CoolSynth ;;
+		crushclone) github doxiedevops/CrushClone ;;
+		jishyn) github jakehukkanen/JISHYN ;;
+		vitottx) github Sakhnovkrg/vitOTTx ;;
+		# Its builds are all pre-releases, next to those of the preview that runs in a browser (v1.9.13-preview)
+		whiskerwave)
+			fetch 'https://api.github.com/repos/SpeakingColors/Whiskerwave-vst/releases?per_page=50' |
+				jq -r '[.[].tag_name | select(test("^v[0-9.]+$")) | ltrimstr("v")][0]'
+			;;
+		*) echo "$1: no known upstream" >&2; return 1 ;;
+	esac
+}
+
+# A version goes into a PKGBUILD, which is a script: nothing but numbers and dots
+is_version() { [[ $1 =~ ^[0-9]+(\.[0-9]+)+$ ]]; }
+
+update() {
+	local pkg=$1 old new juce
+	old=$(sed -n 's/^pkgver=//p' "$pkg/PKGBUILD")
+	new=$(latest "$pkg") || return 1
+	is_version "$new" || { echo "$pkg: not a version: $new" >&2; return 1; }
+	if (( $(vercmp "$new" "$old") <= 0 )); then
+		echo "$pkg: $old is the newest"
+		return 0
+	fi
+	echo "$pkg: $old -> $new"
+	sed -i -e "s/^pkgver=.*/pkgver=$new/" -e 's/^pkgrel=.*/pkgrel=1/' "$pkg/PKGBUILD" || return 1
+	if [[ $pkg == crushclone ]]; then
+		juce=$(fetch "https://raw.githubusercontent.com/doxiedevops/CrushClone/v$new/CMakeLists.txt" |
+			sed -n 's/^ *GIT_TAG *\([0-9.]*\).*/\1/p') || return 1
+		is_version "$juce" || { echo "$pkg: not a version of JUCE: $juce" >&2; return 1; }
+		sed -i "s/^_juce=.*/_juce=$juce/" "$pkg/PKGBUILD" || return 1
+	fi
+	(cd "$pkg" && updpkgsums && makepkg --printsrcinfo > .SRCINFO) || return 1
+	if [[ -n $commit ]]; then
+		git commit -q -m "chore(packages): update $pkg to $new" -- "$pkg" || return 1
+	fi
+}
+
+commit=
+if [[ ${1-} == --commit ]]; then
+	commit=1
+	shift
+fi
+(( $# )) || set -- "${all[@]}"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export SRCDEST=$tmp BUILDDIR=$tmp
+
+failed=()
+for pkg; do
+	[[ -f $pkg/PKGBUILD ]] || { echo "$pkg: no such package" >&2; exit 2; }
+	cp "$pkg/PKGBUILD" "$pkg/.SRCINFO" "$tmp/"
+	if ! update "$pkg"; then
+		cp "$tmp/PKGBUILD" "$tmp/.SRCINFO" "$pkg/"
+		failed+=("$pkg")
+	fi
+done
+if (( ${#failed[@]} )); then
+	echo "failed, left as they were: ${failed[*]}" >&2
+	exit 1
+fi

@@ -1,0 +1,53 @@
+# arch-repo-music
+
+Music plugins for Arch Linux (x86_64) that the official repositories don't have, built with GitHub Actions and
+published as a pacman repository in GitHub Releases (`repo-x86_64`). The recipes are in `packages/`.
+
+| Package | What it is | Formats | Built from |
+|---|---|---|---|
+| [camshaft](https://github.com/odoare/Camshaft) | Wavetable synth that plays slices of any audio file, up to four modulating each other | VST3, CLAP, app | upstream's release |
+| [coolsynth](https://github.com/tomcoolpxl/CoolSynth) | Two layers of analog, FM, wavetable, granular, physical modelling and samples | VST3, CLAP, app | upstream's release |
+| [crushclone](https://github.com/doxiedevops/CrushClone) | CamelCrusher recreation: drive, filter, compressor | VST3 | source |
+| [jishyn](https://github.com/jakehukkanen/JISHYN) | Wavetable and FM synth in Rust, and its suite of effects | VST3, CLAP | upstream's release |
+| [vitalium-git](https://github.com/DISTRHO/DISTRHO-Ports) | Vital's open source; newer than the one in extra's `distrho-ports`, which it conflicts with | VST3, LV2 | source |
+| [vitottx](https://github.com/Sakhnovkrg/vitOTTx) | OTT, Vital's multiband compressor | VST3, LV2 | upstream's release |
+| [whiskerwave](https://github.com/SpeakingColors/Whiskerwave-vst) | Wavetable synth with six oscillators and an effects rack, a test build | VST3 | upstream's release |
+
+Several of these are young projects written largely by AI. Keep a limiter on the track, and render what you want to
+keep: presets may not survive an update.
+
+CrushClone has no Linux build upstream. This one has the scripts of its window built in, which otherwise come from
+the internet every time it opens.
+
+## Using the repository
+
+Add to `/etc/pacman.conf`:
+
+```ini
+[nikarh-music]
+Server = https://github.com/nikarh/arch-repo-music/releases/download/repo-$arch
+```
+
+Packages and the database are signed. Trust the key:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nikarh/arch-repo-music/main/repo-signing.pub.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key A567F41CD29540A0
+```
+
+## Workflows
+
+Built and published with [gh-pacman-repo](https://github.com/nikarh/gh-pacman-repo); its README describes
+`packages.toml` and how a build is decided.
+
+- `Build and Publish Pacman Repo`: nightly, or by hand for chosen packages (`rebuild`, `replace`, `publish`,
+  `max_jobs`).
+- `Update Packages`: weekly, moves the packages `tools/update-packages` knows to upstream's newest release.
+- `Check Plugins`: by hand, installs the published packages, loads every plugin in pluginval or clap-validator and
+  takes a screenshot of its window.
+- `Remove Packages From Repo Releases`: takes packages out of the releases.
+- `CI`: validates `packages.toml` and the recipes.
+
+## License
+
+GPL-3.0, see [LICENSE](./LICENSE), for the recipes. Every plugin has its own.

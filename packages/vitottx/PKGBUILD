@@ -1,0 +1,21 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=vitottx
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="OTT: the upward and downward multiband compressor of the Vital synthesizer"
+arch=('x86_64')
+url="https://github.com/Sakhnovkrg/vitOTTx"
+license=('GPL-3.0-only')
+groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
+depends=('fontconfig' 'freetype2' 'glibc' 'libgcc' 'libglvnd' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/vitOTTx-v${pkgver}-linux.zip")
+sha256sums=('e6a63bf6b4ff00c51bf3bdaf3682600e7905d6b2fdf5bc6d2fbb6cf0f7cfe98a')
+
+package() {
+	install -d "${pkgdir}/usr/lib/"{lv2,vst3}
+	cp -r LV2/vitOTTx.lv2 "${pkgdir}/usr/lib/lv2/"
+	cp -r VST3/vitOTTx.vst3 "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib"
+	find "${pkgdir}" -name '*.so' -exec chmod 755 {} +
+}

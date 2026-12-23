@@ -1,0 +1,27 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=coolsynth
+pkgver=0.35.1
+pkgrel=1
+pkgdesc="Bi-timbral synthesizer: virtual analog, FM, wavetable, granular, physical modelling, samples and sound chips"
+arch=('x86_64')
+url="https://github.com/tomcoolpxl/CoolSynth"
+license=('MIT')
+groups=('pro-audio' 'vst3-plugins' 'clap-plugins')
+depends=('alsa-lib' 'bash' 'fontconfig' 'freetype2' 'glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr')
+optdepends=('curl: coolsynth-instruments downloads the recorded instruments')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/CoolSynth-linux-x64-v${pkgver}.tar.gz")
+sha256sums=('dfd6cb660b5bab05068b254ded7361e8fb2a9ca0f690b90c5eed30d6dab450bf')
+
+package() {
+	cd "CoolSynth-v${pkgver}"
+	install -Dm755 CoolSynth "${pkgdir}/usr/bin/coolsynth"
+	install -Dm755 coolsynth-instruments -t "${pkgdir}/usr/bin/"
+	install -Dm755 CoolSynth.clap -t "${pkgdir}/usr/lib/clap/"
+	install -d "${pkgdir}/usr/lib/vst3"
+	cp -r CoolSynth.vst3 "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib/vst3"
+	install -Dm644 coolsynth.desktop -t "${pkgdir}/usr/share/applications/"
+	install -Dm644 coolsynth.png -t "${pkgdir}/usr/share/icons/hicolor/512x512/apps/"
+	install -Dm644 LICENSE THIRD_PARTY_NOTICES.txt -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

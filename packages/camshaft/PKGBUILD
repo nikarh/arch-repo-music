@@ -1,0 +1,24 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=camshaft
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Range wavetable synthesizer: up to four oscillators cut from any audio file, modulating each other"
+arch=('x86_64')
+url="https://github.com/odoare/Camshaft"
+license=('AGPL-3.0-or-later AND LGPL-3.0-or-later')
+groups=('pro-audio' 'vst3-plugins' 'clap-plugins')
+depends=('alsa-lib' 'fontconfig' 'freetype2' 'glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr')
+options=('!strip' '!debug')
+source=("camshaft-${pkgver}.zip::${url}/releases/download/v${pkgver}/Camshaft-Linux-x86_64.zip"
+	"camshaft-${pkgver}-LICENSE.md::https://raw.githubusercontent.com/odoare/Camshaft/v${pkgver}/LICENSE.md")
+sha256sums=('7adadc1bfe7b35e03b515bbaf93b9a1c29168c5ea314a4fb3244d04d169ea021'
+            '284c131449bcf39044b95d594e77ad8b2b6717bedb6bf20d266da2b4b3e60435')
+
+package() {
+	install -Dm755 staging/Camshaft "${pkgdir}/usr/bin/camshaft"
+	install -Dm755 staging/Camshaft.clap -t "${pkgdir}/usr/lib/clap/"
+	install -d "${pkgdir}/usr/lib/vst3"
+	cp -r staging/Camshaft.vst3 "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib/vst3"
+	install -Dm644 "camshaft-${pkgver}-LICENSE.md" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.md"
+}

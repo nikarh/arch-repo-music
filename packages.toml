@@ -1,0 +1,16 @@
+# The pacman repo and the packages archrepo builds (the recipe is packages/<id>). Options, all optional:
+#   prune  publishing a new version deletes the package's older files from the release
+#   heavy  a long compile: a CI job of its own
+
+[repo]
+name = "nikarh-music"
+arch = ["x86_64"]
+
+[packages]
+camshaft = { prune = true }
+coolsynth = { prune = true }
+crushclone = { prune = true }
+jishyn = { prune = true }
+vitalium-git = { prune = true, heavy = true }
+vitottx = { prune = true }
+whiskerwave = { prune = true }

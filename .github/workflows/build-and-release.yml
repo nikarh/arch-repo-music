@@ -1,0 +1,43 @@
+name: Build and Publish Pacman Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Package ids to build, comma or space separated (empty: everything the releases lack)'
+        required: false
+        default: ''
+      rebuild:
+        description: 'Build the named packages (or all) even when their version is published (a published version is not replaced)'
+        type: boolean
+        default: false
+      replace:
+        description: 'Build the named packages (or all) and publish them in place of the published files of the same version'
+        type: boolean
+        default: false
+      publish:
+        description: 'Publish what was built'
+        type: boolean
+        default: true
+      max_jobs:
+        description: 'Build jobs at most'
+        type: number
+        default: 18
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: nikarh/gh-pacman-repo/.github/workflows/build.yml@702b7cad1c2e2d68706b41ac2c137688a4def972 # v1.1.0
+    with:
+      # tool-ref: the archrepo CLI the workflow runs, the same commit as uses: (Dependabot moves only uses:)
+      tool-ref: 702b7cad1c2e2d68706b41ac2c137688a4def972 # v1.1.0
+      packages: ${{ inputs.packages || '' }}
+      rebuild: ${{ inputs.rebuild || false }}
+      replace: ${{ inputs.replace || false }}
+      publish: ${{ github.event_name == 'schedule' || inputs.publish }}
+      max-jobs: ${{ fromJSON(inputs.max_jobs || '18') }}
+    secrets: inherit

@@ -1,0 +1,76 @@
+name: Check Plugins
+
+# Installs the published packages and loads every plugin in a validator, with its window open. The logs and a
+# screenshot of each window are in the run's artifact. By hand, after a build: the plugins are other people's
+# binaries, so they run here and not on a desktop.
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Packages to check, space separated (empty: all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container: archlinux:base-devel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the validators
+        env:
+          PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
+          CLAP_VALIDATOR: https://github.com/free-audio/clap-validator/releases/download/0.4.1/clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip
+        run: |
+          pacman -Syu --noconfirm --needed xorg-server-xvfb imagemagick libarchive ttf-dejavu mesa alsa-lib curl freetype2 gtk3 webkit2gtk-4.1
+          cd "$(mktemp -d)"
+          curl -fsSL -o pluginval.zip "$PLUGINVAL"
+          curl -fsSL -o clap-validator.zip "$CLAP_VALIDATOR"
+          sha256sum --check <<'SUMS'
+          c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352  pluginval.zip
+          49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90  clap-validator.zip
+          SUMS
+          bsdtar -xf pluginval.zip
+          bsdtar -xf clap-validator.zip
+          bsdtar -xf clap-validator-*.tar.gz
+          install -m755 "$(find . -type f -name pluginval)" "$(find . -type f -name clap-validator)" /usr/local/bin/
+
+      - name: Install the packages
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman-key --add repo-signing.pub.asc
+          pacman-key --lsign-key "$(gpg --show-keys --with-colons repo-signing.pub.asc | awk -F: '/^fpr/ { print $10; exit }')"
+          # shellcheck disable=SC2016 # $arch is pacman's
+          printf '\n[nikarh-music]\nServer = https://github.com/%s/releases/download/repo-$arch\n' "$GITHUB_REPOSITORY" >> /etc/pacman.conf
+          pacman -Sy
+          if [ -z "$PACKAGES" ]; then PACKAGES=$(pacman -Slq nikarh-music | tr '\n' ' '); fi
+          echo "PACKAGES=$PACKAGES" >> "$GITHUB_ENV"
+          for package in $PACKAGES; do set -- "$@" "nikarh-music/$package"; done
+          pacman -S --noconfirm "$@"
+
+      - name: Check
+        run: |
+          useradd -m tester
+          install -d -o tester result
+          # shellcheck disable=SC2086 # package names are split on purpose
+          runuser -u tester -- xvfb-run -a -s '-screen 0 1600x1000x24' tools/check-plugins result $PACKAGES
+
+      - name: Upload the logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check
+          path: result
+          retention-days: 14
