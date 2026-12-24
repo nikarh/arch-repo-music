@@ -1,0 +1,21 @@
+pkgbase = satcomp
+	pkgdesc = Suite of eight saturating effects in Rust: compressors, limiter, EQ, filter, gate, reverb, phase diffusor
+	pkgver = 0.6.1
+	pkgrel = 1
+	url = https://github.com/thomchantra/SatComp
+	arch = x86_64
+	groups = pro-audio
+	groups = vst3-plugins
+	groups = clap-plugins
+	license = GPL-3.0-or-later
+	depends = glibc
+	depends = libgcc
+	depends = libglvnd
+	depends = libx11
+	depends = libxcb
+	options = !strip
+	options = !debug
+	source = https://github.com/thomchantra/SatComp/releases/download/v0.6.1/SatComp-Suite-v0.6.1-Linux-x64.zip
+	sha256sums = 81b37e51fc284531bb51eb34ec4adb13cb28d3ed07f563f93d06a9212544dc49
+
+pkgname = satcomp

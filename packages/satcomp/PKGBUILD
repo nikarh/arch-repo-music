@@ -1,0 +1,34 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=satcomp
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Suite of eight saturating effects in Rust: compressors, limiter, EQ, filter, gate, reverb, phase diffusor"
+arch=('x86_64')
+url="https://github.com/thomchantra/SatComp"
+license=('GPL-3.0-or-later')
+groups=('pro-audio' 'vst3-plugins' 'clap-plugins')
+depends=('glibc' 'libgcc' 'libglvnd' 'libx11' 'libxcb')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/SatComp-Suite-v${pkgver}-Linux-x64.zip")
+sha256sums=('81b37e51fc284531bb51eb34ec4adb13cb28d3ed07f563f93d06a9212544dc49')
+
+package() {
+	local clap name so
+	install -Dm755 CLI/satcomp -t "${pkgdir}/usr/bin/"
+	install -Dm644 CLI/README.txt "${pkgdir}/usr/share/doc/${pkgname}/CLI.txt"
+	install -Dm644 "SatComp-Suite-Manual-v${pkgver}.pdf" "${pkgdir}/usr/share/doc/${pkgname}/manual.pdf"
+	install -d "${pkgdir}/usr/lib/"{clap,vst3}
+	cp -r VST3/*.vst3 "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib/vst3"
+	find "${pkgdir}/usr/lib/vst3" -name '*.so' -exec chmod 755 {} +
+	for clap in CLAP/*.clap; do
+		name=$(basename "${clap}" .clap)
+		so="${pkgdir}/usr/lib/vst3/${name}.vst3/Contents/x86_64-linux/${name}.so"
+		# Both formats are the same library: one copy on disk while that holds
+		if cmp -s "${clap}" "${so}"; then
+			ln "${so}" "${pkgdir}/usr/lib/clap/${name}.clap"
+		else
+			install -m755 "${clap}" "${pkgdir}/usr/lib/clap/"
+		fi
+	done
+}

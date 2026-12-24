@@ -1,0 +1,34 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=dussek
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Physically modeled pianos, harpsichords, harps and percussion, with the brass of its sibling Weidinger"
+arch=('x86_64')
+url="https://github.com/ccoors/dussek"
+# The code, then the instruments
+license=('AGPL-3.0-or-later AND CC-BY-4.0 AND CC-BY-SA-4.0')
+groups=('pro-audio' 'vst3-plugins' 'clap-plugins' 'lv2-plugins')
+depends=('alsa-lib' 'dbus' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libglvnd' 'libpulse' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxrandr')
+optdepends=('jack: play the standalones through JACK')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/dussek-${pkgver}-linux.tar.gz")
+sha256sums=('77e46094050583e0f828f46c84a5052d79179bbfc12985eb88fe97de37bc225d')
+
+package() {
+	local name
+	cd "dussek-${pkgver}-linux"
+	install -d "${pkgdir}/usr/lib/"{lv2,vst3} "${pkgdir}/usr/share/dussek"
+	for name in dussek weidinger; do
+		install -Dm755 "${name}" -t "${pkgdir}/usr/bin/"
+		install -Dm755 "${name}.clap" -t "${pkgdir}/usr/lib/clap/"
+		cp -r "${name}.lv2" "${pkgdir}/usr/lib/lv2/"
+		cp -r "${name}.vst3" "${pkgdir}/usr/lib/vst3/"
+		install -Dm644 "${name}.desktop" -t "${pkgdir}/usr/share/applications/"
+		install -Dm644 "${name}.png" -t "${pkgdir}/usr/share/icons/hicolor/256x256/apps/"
+	done
+	# Every format looks for them here; each has its license beside it
+	cp -r instruments "${pkgdir}/usr/share/dussek/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib/"{lv2,vst3} "${pkgdir}/usr/share/dussek"
+	find "${pkgdir}/usr/lib" -name '*.so' -exec chmod 755 {} +
+	install -Dm644 THIRD-PARTY-NOTICES.txt -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

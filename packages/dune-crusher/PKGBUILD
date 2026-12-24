@@ -1,0 +1,20 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=dune-crusher
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Distortion, resonant filter and compressor in the style of CamelCrusher, in Rust"
+arch=('x86_64')
+url="https://github.com/thebabush/dune-crusher"
+license=('MIT AND OFL-1.1')
+groups=('pro-audio' 'clap-plugins')
+depends=('glibc' 'libgcc' 'libglvnd' 'libx11' 'libxcb')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/dune_crusher-linux-v${pkgver}.zip"
+	"dune-crusher-${pkgver}-LICENSE::https://raw.githubusercontent.com/thebabush/dune-crusher/v${pkgver}/LICENSE")
+sha256sums=('2ee00edce7357a61be082be7c3c3a5725adc5ff068287991407ab2302145609b'
+            '9d95e902994d2b8e32573834d960b21c7e22cb4dc8b4499ee647a382923d742a')
+
+package() {
+	install -Dm755 dune_crusher.clap -t "${pkgdir}/usr/lib/clap/"
+	install -Dm644 "dune-crusher-${pkgver}-LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

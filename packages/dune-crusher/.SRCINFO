@@ -1,0 +1,22 @@
+pkgbase = dune-crusher
+	pkgdesc = Distortion, resonant filter and compressor in the style of CamelCrusher, in Rust
+	pkgver = 0.1.1
+	pkgrel = 1
+	url = https://github.com/thebabush/dune-crusher
+	arch = x86_64
+	groups = pro-audio
+	groups = clap-plugins
+	license = MIT AND OFL-1.1
+	depends = glibc
+	depends = libgcc
+	depends = libglvnd
+	depends = libx11
+	depends = libxcb
+	options = !strip
+	options = !debug
+	source = https://github.com/thebabush/dune-crusher/releases/download/v0.1.1/dune_crusher-linux-v0.1.1.zip
+	source = dune-crusher-0.1.1-LICENSE::https://raw.githubusercontent.com/thebabush/dune-crusher/v0.1.1/LICENSE
+	sha256sums = 2ee00edce7357a61be082be7c3c3a5725adc5ff068287991407ab2302145609b
+	sha256sums = 9d95e902994d2b8e32573834d960b21c7e22cb4dc8b4499ee647a382923d742a
+
+pkgname = dune-crusher

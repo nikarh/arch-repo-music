@@ -1,0 +1,43 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=reevr
+pkgver=1.4.0
+pkgrel=1
+# The commit of upstream's submodule (tools/update-packages keeps it so)
+_juce=10a589619b452c261b2940767eb253171eb5a823
+pkgdesc="REEV-R: convolution reverb with modulation before and after it"
+arch=('x86_64')
+url="https://github.com/tiagolr/reevr"
+license=('GPL-3.0-only AND AGPL-3.0-only')
+groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
+depends=('fontconfig' 'freetype2' 'glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr' 'libxss')
+makedepends=('alsa-lib' 'cmake' 'ninja')
+source=("reevr-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+	"juce-${_juce}.tar.gz::https://github.com/juce-framework/JUCE/archive/${_juce}.tar.gz"
+	'closed-window.patch')
+sha256sums=('d8d51a72178a75231a105737514351dd277c55abf01b8e1c16a21c100a3956fa'
+            'c7616aaec86e74d5e9ad6ee7a34969111daaab5bd85414fa9c1097d8d71ca463'
+            'e76dbecb1ad5ba87c24a3923b7269b76feb65192b01d65e13c0fcdd2660bf8f4')
+
+prepare() {
+	cd "reevr-${pkgver}"
+	patch -Np1 -i ../closed-window.patch
+	# It would install itself into the home directory
+	sed -i 's/COPY_PLUGIN_AFTER_BUILD TRUE/COPY_PLUGIN_AFTER_BUILD FALSE/' CMakeLists.txt
+	rm -rf libs/JUCE
+	ln -s "${srcdir}/JUCE-${_juce}" libs/JUCE
+}
+
+build() {
+	cmake -S "reevr-${pkgver}" -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_STANDALONE=OFF \
+		-Wno-dev
+	cmake --build build --target REEVR_VST3 REEVR_LV2
+}
+
+package() {
+	install -d "${pkgdir}/usr/lib/"{lv2,vst3}
+	cp -r build/REEVR_artefacts/Release/LV2/REEV-R.lv2 "${pkgdir}/usr/lib/lv2/"
+	cp -r build/REEVR_artefacts/Release/VST3/REEV-R.vst3 "${pkgdir}/usr/lib/vst3/"
+	install -Dm644 "JUCE-${_juce}/LICENSE.md" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-JUCE.md"
+}

@@ -1,0 +1,23 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=zl-equalizer
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="ZL Equalizer 2: parametric and dynamic equalizer with linear phase, matching and collision detection"
+arch=('x86_64')
+url="https://github.com/ZL-Audio/ZLEqualizer"
+license=('AGPL-3.0-only')
+groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
+depends=('alsa-lib' 'fontconfig' 'freetype2' 'glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr')
+conflicts=('zl-equalizer-standalone' 'zl-equalizer-vst3' 'zl-equalizer-lv2')
+options=('!strip' '!debug')
+source=("${url}/releases/download/${pkgver}/ZL.Equalizer.2-${pkgver}-Linux-x86-64.zip")
+sha256sums=('2484e7c6037c1e2d2409e5c6cc37c7ae4bbeadc8ec5ab6d1fbbb4084002a5963')
+
+package() {
+	install -Dm755 'Standalone/ZL Equalizer 2' "${pkgdir}/usr/bin/zl-equalizer"
+	install -d "${pkgdir}/usr/lib/"{lv2,vst3}
+	cp -r 'LV2/ZL Equalizer 2.lv2' "${pkgdir}/usr/lib/lv2/"
+	cp -r 'VST3/ZL Equalizer 2.vst3' "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib"
+	find "${pkgdir}/usr/lib" -name '*.so' -exec chmod 755 {} +
+}

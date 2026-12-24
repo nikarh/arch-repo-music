@@ -1,0 +1,21 @@
+# Maintainer: Nikolay Arhipov <n at arhipov dot net>
+pkgname=time12
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="TIME-12: delay modulated by drawn envelopes"
+arch=('x86_64')
+url="https://github.com/tiagolr/time12"
+license=('GPL-3.0-only')
+groups=('pro-audio' 'vst3-plugins' 'lv2-plugins')
+depends=('fontconfig' 'freetype2' 'glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcursor' 'libxext' 'libxinerama' 'libxrandr' 'libxss')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/time12-linux-v${pkgver}.zip")
+sha256sums=('d1e19e0c2e5332626af3077d4dd98dcaeb4b4c2b33ee74c267a732c29df10613')
+
+package() {
+	install -d "${pkgdir}/usr/lib/"{lv2,vst3}
+	cp -r time12-linux/LV2/TIME-12.lv2 "${pkgdir}/usr/lib/lv2/"
+	cp -r time12-linux/VST3/TIME-12.vst3 "${pkgdir}/usr/lib/vst3/"
+	chmod -R u=rwX,go=rX "${pkgdir}/usr/lib"
+	find "${pkgdir}" -name '*.so' -exec chmod 755 {} +
+}

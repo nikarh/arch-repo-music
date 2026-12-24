@@ -10,7 +10,15 @@ arch = ["x86_64"]
 camshaft = { prune = true }
 coolsynth = { prune = true }
 crushclone = { prune = true }
+dune-crusher = { prune = true }
+dussek = { prune = true }
+filtr = { prune = true }
+gate12 = { prune = true }
 jishyn = { prune = true }
+reevr = { prune = true }
+satcomp = { prune = true }
+time12 = { prune = true }
 vitalium-git = { prune = true, heavy = true }
 vitottx = { prune = true }
 whiskerwave = { prune = true }
+zl-equalizer = { prune = true }
