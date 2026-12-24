@@ -1,7 +1,7 @@
 pkgbase = reevr
 	pkgdesc = REEV-R: convolution reverb with modulation before and after it
 	pkgver = 1.4.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/tiagolr/reevr
 	arch = x86_64
 	groups = pro-audio
@@ -27,6 +27,6 @@ pkgbase = reevr
 	source = closed-window.patch
 	sha256sums = d8d51a72178a75231a105737514351dd277c55abf01b8e1c16a21c100a3956fa
 	sha256sums = c7616aaec86e74d5e9ad6ee7a34969111daaab5bd85414fa9c1097d8d71ca463
-	sha256sums = e76dbecb1ad5ba87c24a3923b7269b76feb65192b01d65e13c0fcdd2660bf8f4
+	sha256sums = d5ad95c65fad5f2a0ebcdb2c158518974d34edb9a63fe960d62efd2678d87f6a
 
 pkgname = reevr
