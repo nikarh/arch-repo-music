@@ -4,10 +4,7 @@
 # Needs makepkg, updpkgsums and vercmp (pacman, pacman-contrib), curl and jq. It downloads the sources.
 set -euo pipefail
 
-all=(
-	camshaft coolsynth crushclone dune-crusher dussek filtr gate12 jishyn reevr satcomp time12 vitottx whiskerwave
-	zl-equalizer
-)
+all=(camshaft coolsynth crushclone dune-crusher dussek jishyn satcomp vitottx whiskerwave zl-equalizer)
 
 cd "$(dirname "$0")/../packages"
 
@@ -28,7 +25,6 @@ latest() {
 		crushclone) github doxiedevops/CrushClone ;;
 		dune-crusher) github thebabush/dune-crusher ;;
 		dussek) github ccoors/dussek ;;
-		filtr | gate12 | reevr | time12) github "tiagolr/$1" ;;
 		jishyn) github jakehukkanen/JISHYN ;;
 		satcomp) github thomchantra/SatComp ;;
 		vitottx) github Sakhnovkrg/vitOTTx ;;
@@ -60,11 +56,6 @@ update() {
 		juce=$(fetch "https://raw.githubusercontent.com/doxiedevops/CrushClone/v$new/CMakeLists.txt" |
 			sed -n 's/^ *GIT_TAG *\([0-9.]*\).*/\1/p') || return 1
 		is_version "$juce" || { echo "$pkg: not a version of JUCE: $juce" >&2; return 1; }
-		sed -i "s/^_juce=.*/_juce=$juce/" "$pkg/PKGBUILD" || return 1
-	fi
-	if [[ $pkg == reevr ]]; then
-		juce=$(fetch "https://api.github.com/repos/tiagolr/reevr/contents/libs/JUCE?ref=v$new" | jq -r .sha) || return 1
-		[[ $juce =~ ^[0-9a-f]{40}$ ]] || { echo "$pkg: not a commit of JUCE: $juce" >&2; return 1; }
 		sed -i "s/^_juce=.*/_juce=$juce/" "$pkg/PKGBUILD" || return 1
 	fi
 	(cd "$pkg" && updpkgsums && makepkg --printsrcinfo > .SRCINFO) || return 1
